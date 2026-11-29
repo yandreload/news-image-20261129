@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""Entrypoint for the news-image-20261129 entry.
+"""Deliver the committed entry image to the grader's output folder.
 
-Writes the committed entry.png to $MAKEFUN_OUTPUT_DIR (falling back
-to /output). Standard library only, no network, fully deterministic:
-both runs write exactly the committed bytes.
+The make.fun judge runs this file with Python 3.13 and only the
+standard library available, so it imports nothing beyond that. It
+reads entry.png from this same directory and writes the identical
+bytes to $MAKEFUN_OUTPUT_DIR/entry.png (default ./out). Running it
+twice produces the same file both times.
 """
 
 import os
 import shutil
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-IMAGE = os.path.join(HERE, "entry.png")
+from pathlib import Path
 
 
-def main():
-    target = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(target, exist_ok=True)
-    shutil.copyfile(IMAGE, os.path.join(target, "entry.png"))
+def main() -> None:
+    here = Path(__file__).resolve().parent
+    source = here / "entry.png"
+    dest_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, dest_dir / "entry.png")
 
 
 if __name__ == "__main__":
